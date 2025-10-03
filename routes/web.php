@@ -1,23 +1,36 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+use App\Livewire\User\Table as UserTable;
+use App\Livewire\Post\Table as PostTable;
 use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
-use Illuminate\Support\Facades\Route;
-use App\Livewire\User\Table as Tables;
-use App\Livewire\Post\Table as PostTable;
-// Route::get('/', function () {
-//     return view('welcome');
-// })->name('home');
 
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application.
+|
+*/
 
-Route::get('/table', Tables::class)->name('users.index');
-Route::get('/post', PostTable::class)->name('post.index');
+// Redirect root URL ("/") to dashboard
+Route::get('/', function () {
+    return redirect()->route('dashboard');
+});
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+// Dashboard page
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->name('dashboard');
 
+// Livewire routes
+Route::get('/users', UserTable::class)->name('users.index');
+Route::get('/posts', PostTable::class)->name('posts.index');
+
+// Settings (only for authenticated users)
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
@@ -26,4 +39,4 @@ Route::middleware(['auth'])->group(function () {
     Route::get('settings/appearance', Appearance::class)->name('settings.appearance');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
